@@ -3,20 +3,20 @@
 #include <filesystem>
 #include <random> 
 using namespace std;
-const int MATRIX_SIZE = 25;
+const int MATRIX_SIZE = 2000;
 
-void matrix_generation(double M[MATRIX_SIZE][MATRIX_SIZE]) {
+void matrix_generation(vector<double>& M) {
     random_device rd;
     mt19937 g(rd());
     uniform_real_distribution<double> double_dist(-10.0, 10.0);
     for (int i = 0; i < MATRIX_SIZE; i++) {
         for (int j = 0; j < MATRIX_SIZE; j++) {
-            M[i][j] = double_dist(g);
+            M[i * MATRIX_SIZE + j] = double_dist(g);
         }
     }
 }
 
-void write_csv(const string& filename, const double M[MATRIX_SIZE][MATRIX_SIZE]) {
+void write_csv(const string& filename, const vector<double>& M) {
     ofstream out(filename);
     if (!out) {
         throw runtime_error("Unable to open file for writing");
@@ -27,9 +27,9 @@ void write_csv(const string& filename, const double M[MATRIX_SIZE][MATRIX_SIZE])
     // устанавливаем локаль, чтобы у дробей всегда был '.'
     out.imbue(locale::classic());
     for (int i = 0; i < MATRIX_SIZE; i++) {
-        out << M[i][0]; // первое значение в строке
+        out << M[i * MATRIX_SIZE + 0]; // первое значение в строке
         for (int j = 1; j < MATRIX_SIZE; j++) {
-            out << ',' << M[i][j]; // остальные с запятой
+            out << ',' << M[i * MATRIX_SIZE + j]; // остальные с запятой
         }
 
         out << endl; // перевод строки после строки
@@ -49,7 +49,7 @@ double stringToDouble(const string& str) {
 }
 
 // Функция для чтения CSV-файла в двумерный массив
-void read_csv(const string& filename, double M[MATRIX_SIZE][MATRIX_SIZE]) {
+void read_csv(const string& filename, vector<double>& M) {
     ifstream in(filename);
     if (!in) {
         throw std::runtime_error("Unable to open file for reading");
@@ -62,7 +62,7 @@ void read_csv(const string& filename, double M[MATRIX_SIZE][MATRIX_SIZE]) {
         string cell;
         int j = 0;
         while (getline(ss, cell, ',') || j < MATRIX_SIZE) {
-            M[i][j] = stringToDouble(cell);
+            M[i * MATRIX_SIZE + j] = stringToDouble(cell);
             j++;
         }
 
@@ -72,12 +72,12 @@ void read_csv(const string& filename, double M[MATRIX_SIZE][MATRIX_SIZE]) {
     in.close();
 }
 
-void matrix_multiplication(const double A[MATRIX_SIZE][MATRIX_SIZE], const double B[MATRIX_SIZE][MATRIX_SIZE], double C[MATRIX_SIZE][MATRIX_SIZE]) {
+void matrix_multiplication(const vector<double>& A, const vector<double>& B, vector<double>& C) {
     for (int i = 0; i < MATRIX_SIZE; i++) {
         for (int j = 0; j < MATRIX_SIZE; j++) {
-            C[i][j] = 0; // Начальное значение элемента
+            C[i * MATRIX_SIZE + j] = 0; // Начальное значение элемента
             for (int k = 0; k < MATRIX_SIZE; k++) {
-                C[i][j] += A[i][k] * B[k][j];
+                C[i * MATRIX_SIZE + j] += A[i * MATRIX_SIZE + k] * B[k * MATRIX_SIZE + j];
             }
         }
     }
@@ -86,25 +86,31 @@ void matrix_multiplication(const double A[MATRIX_SIZE][MATRIX_SIZE], const doubl
 int main()
 {
     string fn;
-    double A[MATRIX_SIZE][MATRIX_SIZE];
-    double B[MATRIX_SIZE][MATRIX_SIZE];
-    double C[MATRIX_SIZE][MATRIX_SIZE];
+    vector<double> A(MATRIX_SIZE * MATRIX_SIZE, 0);
+    vector<double> B(MATRIX_SIZE * MATRIX_SIZE, 0);
+    vector<double> C(MATRIX_SIZE * MATRIX_SIZE, 0);
 
     fn = "MatrixA.csv";
     if (filesystem::exists((filesystem::path)fn)) {
+        cout << "Чтение массива A из файла" << endl;
         read_csv(fn, A);
     }
     else {
+        cout << "Генерация массива A случайными значениями" << endl;
         matrix_generation(A);
+        cout << "Сохранение массива A в файл" << endl;
         write_csv(fn, A);
     }
 
     fn = "MatrixB.csv";
     if (filesystem::exists((filesystem::path)fn)) {
+        cout << "Чтение массива B из файла" << endl;
         read_csv(fn, B);
     }
     else {
+        cout << "Генерация массива B случайными значениями" << endl;
         matrix_generation(B);
+        cout << "Сохранение массива B в файл" << endl;
         write_csv(fn, B);
     }
 
@@ -115,6 +121,7 @@ int main()
 
     int cnt = 10;
     double sum_duration = 0.0;
+    cout << "Вычисление произведения матриц A и B (" << cnt << " попыток):" << endl;
     for (int i = 0; i < cnt; i++) {
         // Записываем время начала
         auto start = chrono::steady_clock::now();
@@ -128,8 +135,8 @@ int main()
         chrono::duration<double> duration = 1000.0 * (end - start);
         sum_duration += duration.count();
         // Выводим результат
-        cout << "Время выполнения " << i + 1 << ": " << duration.count() << " мс" << endl;
-        out << "Время выполнения " << i + 1 << ": " << duration.count() << " мс" << endl;
+        cout << "Время выполнения попытки №" << i + 1 << ": " << duration.count() << " мс" << endl;
+        out << "Время выполнения попытки №" << i + 1 << ": " << duration.count() << " мс" << endl;
     }
 
     cout << "-------------------------------------" << endl;
@@ -138,6 +145,7 @@ int main()
     out << "Среднее время выполнения: " << sum_duration / cnt << " мс" << endl;
 
     fn = "MatrixC.csv";
+    cout << "Сохранение массива C в файл" << endl;
     write_csv(fn, C);
 
     return 0;
