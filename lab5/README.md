@@ -11,13 +11,13 @@
 
 ## Ход работы:
 
-Для работы взяты исходные файлы из [https://github.com/stanford-cs149/asst1/tree/master/prog1_mandelbrot_threads](https://github.com/stanford-cs149/asst1/tree/master/prog1_mandelbrot_threads) и [https://github.com/stanford-cs149/asst1/tree/master/common] (https://github.com/stanford-cs149/asst1/tree/master/common).
+Для работы взяты исходные файлы из [https://github.com/stanford-cs149/asst1/tree/master/prog1_mandelbrot_threads](https://github.com/stanford-cs149/asst1/tree/master/prog1_mandelbrot_threads) и [https://github.com/stanford-cs149/asst1/tree/master/common](https://github.com/stanford-cs149/asst1/tree/master/common).
 Внесены корректировки в [lab5.cpp](lab5.cpp) (main), позволяющие вместо серии последовательных запусков программы с ключами за один пуск формировать csv-файл для двух View с лучшим результатом последовательного запуска (из 5 пусков, т.к. замеры уязвимы к шуму планировщика и turbo-частот, поэтому используется минимум, а не среднее) и лучшими результатами (каждый из 5 пусков) на 2, 3, 4, 5, 6, 7, 8, 16 потоках для одной из двух стратегий (блочной или чередующей). Код в [mandelbrotThread.cpp](mandelbrotThread.cpp) заполнен логикой для двух стратегий, которая задаётся в `#define USE_INTERLEAVED 0` (разбиение на равные блоки (пункты 1-2 задания)) или `#define USE_INTERLEAVED 1` (чередование строк (пункты 4-5, целевое решение)). Код программы формирует два ppm-файла (для View 1 и View 2) как для последовательного запуска ([mandelbrot-serial-view1.ppm](mandelbrot-serial-view1.ppm) и [mandelbrot-serial-view2.ppm](mandelbrot-serial-view2.ppm)), так и для каждого многопоточного (`mandelbrot-thread_Х-view1.ppm` и `mandelbrot-thread_Х-view2.ppm`, где `Х` – количество потоков), после чего побитово сверяет результаты последовательного и поточного запусков на идентичность.
 
-<img src="mandelbrot-serial-view1.ppm" alt="View 1" width="640" />
+<img src="mandelbrot-serial-view1.gif" alt="View 1" width="960" />
 Рисунок 1 – View 1
 
-<img src="mandelbrot-serial-view2.ppm" alt="View 2" width="640" />
+<img src="mandelbrot-serial-view2.gif" alt="View 2" width="960" />
 Рисунок 2 – View 2
 
 ## Пункт 1
@@ -106,7 +106,7 @@
 
 При помощи скрипта [lab5.py](lab5.py) построим графики зависимостей ускорений от числа потоков:
 
-<img src="speedup_both.png" alt="Зависимости ускорений от числа потоков" width="640" />
+<img src="speedup_both.png" alt="Зависимости ускорений от числа потоков" width="960" />
 Рисунок 3 – Зависимости ускорений от числа потоков
 
 ## Выводы на основании построенных графиков:
